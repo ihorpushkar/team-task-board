@@ -35,11 +35,13 @@ export function KanbanBoard({
   tasks,
   onAddTask,
   onEditTask,
+  onMoveError,
 }: {
   columns: Column[];
   tasks: Task[];
   onAddTask: (columnId: string) => void;
   onEditTask: (task: Task) => void;
+  onMoveError?: (message: string) => void;
 }) {
   const moveTask = useBoardStore((state) => state.moveTask);
   const [activeTask, setActiveTask] = useState<Task | null>(null);
@@ -100,8 +102,10 @@ export function KanbanBoard({
 
     try {
       await moveTask(String(active.id), overColumnId, targetOrder);
-    } catch {
-      return;
+    } catch (caught) {
+      onMoveError?.(
+        caught instanceof Error ? caught.message : "Failed to move task"
+      );
     }
   }
 

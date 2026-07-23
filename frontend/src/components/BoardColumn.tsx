@@ -36,6 +36,11 @@ export function BoardColumn({
           isOver ? "bg-zinc-200/80" : ""
         }`}
       >
+        {tasks.length === 0 ? (
+          <p className="rounded-md border border-dashed border-zinc-300 px-3 py-6 text-center text-xs text-zinc-500">
+            No tasks in this column
+          </p>
+        ) : null}
         {tasks.map((task) => (
           <SortableTaskCard
             key={task.id}

@@ -3,14 +3,19 @@ import { apiFetch } from "@/lib/api";
 import { applyTaskMove } from "@/lib/taskOrder";
 import type { BoardDetails, BoardSummary, Task } from "@/types/board";
 
+type TaskFilter = {
+  assigneeId?: string;
+};
+
 type BoardState = {
   boards: BoardSummary[];
   activeBoard: BoardDetails | null;
   loadingBoard: boolean;
   error: string | null;
+  lastBoardFilter: TaskFilter | undefined;
   fetchBoards: () => Promise<void>;
   createBoard: (title: string) => Promise<BoardSummary>;
-  fetchBoard: (boardId: string) => Promise<void>;
+  fetchBoard: (boardId: string, filter?: TaskFilter) => Promise<void>;
   createTask: (
     columnId: string,
     input: {
@@ -32,6 +37,8 @@ type BoardState = {
   ) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
   moveTask: (taskId: string, columnId: string, order: number) => Promise<void>;
+  inviteMember: (boardId: string, email: string) => Promise<void>;
+  removeMember: (boardId: string, userId: string) => Promise<void>;
   clearActiveBoard: () => void;
 };
 
@@ -40,6 +47,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   activeBoard: null,
   loadingBoard: false,
   error: null,
+  lastBoardFilter: undefined,
 
   fetchBoards: async () => {
     const data = await apiFetch<{ boards: BoardSummary[] }>("/api/boards");
@@ -67,11 +75,14 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     return summary;
   },
 
-  fetchBoard: async (boardId) => {
-    set({ loadingBoard: true, error: null });
+  fetchBoard: async (boardId, filter) => {
+    set({ loadingBoard: true, error: null, lastBoardFilter: filter });
 
     try {
-      const data = await apiFetch<BoardDetails>(`/api/boards/${boardId}`);
+      const query = filter?.assigneeId
+        ? `?assigneeId=${encodeURIComponent(filter.assigneeId)}`
+        : "";
+      const data = await apiFetch<BoardDetails>(`/api/boards/${boardId}${query}`);
       set({ activeBoard: data, loadingBoard: false });
     } catch (error) {
       set({
@@ -144,7 +155,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       });
     }
 
-    await get().fetchBoard(board.board.id);
+    await get().fetchBoard(board.board.id, get().lastBoardFilter);
   },
 
   deleteTask: async (taskId) => {
@@ -213,6 +224,50 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       });
       throw error;
     }
+  },
+
+  inviteMember: async (boardId, email) => {
+    const data = await apiFetch<{ member: BoardDetails["members"][number] }>(
+      `/api/boards/${boardId}/members`,
+      {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      }
+    );
+
+    set((state) => {
+      if (!state.activeBoard || state.activeBoard.board.id !== boardId) {
+        return state;
+      }
+
+      return {
+        activeBoard: {
+          ...state.activeBoard,
+          members: [...state.activeBoard.members, data.member],
+        },
+      };
+    });
+  },
+
+  removeMember: async (boardId, userId) => {
+    await apiFetch<void>(`/api/boards/${boardId}/members/${userId}`, {
+      method: "DELETE",
+    });
+
+    set((state) => {
+      if (!state.activeBoard || state.activeBoard.board.id !== boardId) {
+        return state;
+      }
+
+      return {
+        activeBoard: {
+          ...state.activeBoard,
+          members: state.activeBoard.members.filter(
+            (member) => member.userId !== userId
+          ),
+        },
+      };
+    });
   },
 
   clearActiveBoard: () => {

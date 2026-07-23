@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
+import { BoardsListSkeleton } from "@/components/BoardSkeleton";
+import { Toast } from "@/components/Toast";
 import { useBoardStore } from "@/store/boardStore";
 
 export default function BoardsPage() {
@@ -12,6 +14,7 @@ export default function BoardsPage() {
   const [error, setError] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [creating, setCreating] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -43,17 +46,24 @@ export default function BoardsPage() {
     try {
       await createBoard(trimmed);
       setTitle("");
+      setToastMessage("Board created");
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Failed to create board"
-      );
+      const message =
+        caught instanceof Error ? caught.message : "Failed to create board";
+      setError(message);
+      setToastMessage(message);
     } finally {
       setCreating(false);
     }
   }
 
   if (loading) {
-    return <p className="text-sm text-zinc-500">Loading boards...</p>;
+    return (
+      <div>
+        <div className="h-8 w-40 animate-pulse rounded bg-zinc-200" />
+        <BoardsListSkeleton />
+      </div>
+    );
   }
 
   return (
@@ -83,11 +93,18 @@ export default function BoardsPage() {
         </form>
       </div>
 
-      {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
+      {error ? (
+        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      ) : null}
 
       {boards.length === 0 ? (
         <div className="mt-8 rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center">
-          <p className="text-sm text-zinc-600">No boards yet.</p>
+          <p className="text-sm font-medium text-zinc-800">No boards yet</p>
+          <p className="mt-2 text-sm text-zinc-600">
+            Create your first board to start planning tasks.
+          </p>
         </div>
       ) : (
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -108,6 +125,14 @@ export default function BoardsPage() {
           ))}
         </ul>
       )}
+
+      {toastMessage ? (
+        <Toast
+          message={toastMessage}
+          tone={toastMessage.toLowerCase().includes("fail") ? "error" : "success"}
+          onClose={() => setToastMessage(null)}
+        />
+      ) : null}
     </div>
   );
 }
