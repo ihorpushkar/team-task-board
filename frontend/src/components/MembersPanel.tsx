@@ -41,40 +41,38 @@ export function MembersPanel({
   }
 
   return (
-    <div className="relative">
+    <div className="relative shrink-0">
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-50"
+        className="btn btn-secondary"
       >
         Members ({members.length})
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-20 mt-2 w-80 rounded-xl border border-zinc-200 bg-white p-4 shadow-lg">
-          <ul className="max-h-48 space-y-2 overflow-y-auto">
+        <div className="surface-card absolute right-0 z-20 mt-2 w-[min(100vw-2rem,20rem)] p-4">
+          <ul className="max-h-52 space-y-2 overflow-y-auto">
             {members.map((member) => (
               <li
                 key={member.id}
-                className="flex items-center justify-between gap-2 rounded-md bg-zinc-50 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] px-3 py-2"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-zinc-900">
+                  <p className="truncate text-sm font-medium text-[var(--text)]">
                     {member.user.name}
                   </p>
-                  <p className="truncate text-xs text-zinc-500">
+                  <p className="truncate text-xs text-[var(--text-muted)]">
                     {member.user.email}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] uppercase tracking-wide text-zinc-500">
-                    {member.role}
-                  </span>
+                  <span className="chip chip-neutral">{member.role}</span>
                   {isOwner && member.role !== "OWNER" ? (
                     <button
                       type="button"
                       onClick={() => void onRemove(member.userId)}
-                      className="text-xs text-red-600 hover:underline"
+                      className="text-xs text-[var(--danger)] hover:underline"
                     >
                       Remove
                     </button>
@@ -91,13 +89,15 @@ export function MembersPanel({
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="Invite by email"
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none ring-zinc-400 focus:ring-2"
+                className="input"
               />
-              {error ? <p className="text-xs text-red-600">{error}</p> : null}
+              {error ? (
+                <p className="text-xs text-[var(--danger)]">{error}</p>
+              ) : null}
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-60"
+                className="btn btn-primary w-full"
               >
                 {submitting ? "Inviting..." : "Invite member"}
               </button>

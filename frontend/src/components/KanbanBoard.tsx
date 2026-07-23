@@ -15,6 +15,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useMemo, useState } from "react";
+import { useHorizontalDragScroll } from "@/hooks/useHorizontalDragScroll";
 import { getColumnTasks } from "@/lib/taskOrder";
 import { useBoardStore } from "@/store/boardStore";
 import type { Column, Task } from "@/types/board";
@@ -45,6 +46,7 @@ export function KanbanBoard({
 }) {
   const moveTask = useBoardStore((state) => state.moveTask);
   const [activeTask, setActiveTask] = useState<Task | null>(null);
+  const trackRef = useHorizontalDragScroll<HTMLDivElement>();
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -116,7 +118,7 @@ export function KanbanBoard({
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex gap-4 overflow-x-auto pb-4">
+      <div ref={trackRef} className="kanban-track">
         {sortedColumns.map((column) => {
           const columnTasks = getColumnTasks(tasks, column.id);
           const taskIds = columnTasks.map((task) => task.id);
@@ -141,7 +143,7 @@ export function KanbanBoard({
 
       <DragOverlay>
         {activeTask ? (
-          <div className="w-72 rotate-2 cursor-grabbing">
+          <div className="w-[min(100%,20rem)] rotate-1 cursor-grabbing">
             <TaskCard task={activeTask} onClick={() => undefined} />
           </div>
         ) : null}

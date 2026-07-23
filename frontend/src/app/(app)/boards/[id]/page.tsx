@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   AssigneeFilter,
@@ -26,6 +26,7 @@ function toServerFilter(value: AssigneeFilterValue) {
 
 export default function BoardDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const boardId = params.id;
 
   const activeBoard = useBoardStore((state) => state.activeBoard);
@@ -38,6 +39,7 @@ export default function BoardDetailPage() {
   const deleteTask = useBoardStore((state) => state.deleteTask);
   const inviteMember = useBoardStore((state) => state.inviteMember);
   const removeMember = useBoardStore((state) => state.removeMember);
+  const deleteBoard = useBoardStore((state) => state.deleteBoard);
 
   const [assigneeFilter, setAssigneeFilter] =
     useState<AssigneeFilterValue>("all");
@@ -82,13 +84,36 @@ export default function BoardDetailPage() {
     setModalOpen(true);
   }
 
+  async function handleDeleteBoard() {
+    if (!activeBoard || !boardId) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Delete board "${activeBoard.board.title}"? All columns and tasks will be removed.`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await deleteBoard(boardId);
+      router.replace("/boards");
+    } catch (caught) {
+      setToastMessage(
+        caught instanceof Error ? caught.message : "Failed to delete board"
+      );
+    }
+  }
+
   if (loadingBoard && !activeBoard) {
     return <BoardDetailSkeleton />;
   }
 
   if (error && !activeBoard) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+      <div className="surface-card border-[color-mix(in_srgb,var(--danger)_45%,var(--border))] bg-[var(--danger-soft)] p-6 text-sm text-[var(--danger-text)]">
         {error}
       </div>
     );
@@ -108,20 +133,24 @@ export default function BoardDetailPage() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <Link
-            href="/boards"
-            className="text-sm text-zinc-500 hover:text-zinc-800"
-          >
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <Link href="/boards" className="link-accent text-sm">
             Back to boards
           </Link>
-          <h1 className="mt-2 text-2xl font-semibold text-zinc-900">
-            {activeBoard.board.title}
-          </h1>
+          <h1 className="page-title mt-2 truncate">{activeBoard.board.title}</h1>
+          {isOwner ? (
+            <button
+              type="button"
+              onClick={() => void handleDeleteBoard()}
+              className="btn btn-danger mt-3"
+            >
+              Delete board
+            </button>
+          ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="toolbar toolbar-board shrink-0 lg:justify-end">
           <AssigneeFilter
             members={activeBoard.members}
             value={assigneeFilter}
@@ -158,7 +187,7 @@ export default function BoardDetailPage() {
       </div>
 
       {noFilterResults ? (
-        <div className="mb-4 rounded-xl border border-dashed border-zinc-300 bg-white p-6 text-center text-sm text-zinc-600">
+        <div className="empty-state mb-4 text-sm">
           No tasks match this assignee filter.
         </div>
       ) : null}

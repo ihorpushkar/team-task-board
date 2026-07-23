@@ -26,23 +26,15 @@ export function TaskCard({
   const overdue = task.dueDate ? isOverdue(task.dueDate) : false;
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="w-full rounded-lg border border-zinc-200 bg-white p-3 text-left shadow-sm transition hover:border-zinc-300"
-    >
+    <button type="button" onClick={onClick} className="task-card">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-medium text-zinc-900">{task.title}</p>
+        <p className="text-sm font-medium leading-snug text-[var(--text)]">
+          {task.title}
+        </p>
         <AssigneeBadge assignee={task.assignee} />
       </div>
       {task.dueDate ? (
-        <p
-          className={`mt-2 inline-block rounded-full px-2 py-0.5 text-xs ${
-            overdue
-              ? "bg-red-100 text-red-700"
-              : "bg-zinc-100 text-zinc-600"
-          }`}
-        >
+        <p className={`chip mt-2 ${overdue ? "chip-overdue" : "chip-due"}`}>
           {formatDueDate(task.dueDate)}
         </p>
       ) : null}

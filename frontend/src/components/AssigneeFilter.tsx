@@ -12,15 +12,15 @@ export function AssigneeFilter({
   onChange: (value: AssigneeFilterValue) => void;
 }) {
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor="assignee-filter" className="text-sm text-zinc-600">
+    <div className="toolbar-field">
+      <label htmlFor="assignee-filter" className="label-inline">
         Assignee
       </label>
       <select
         id="assignee-filter"
         value={value}
         onChange={(event) => onChange(event.target.value as AssigneeFilterValue)}
-        className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none ring-zinc-400 focus:ring-2"
+        className="select toolbar-select"
       >
         <option value="all">All</option>
         <option value="unassigned">Unassigned</option>

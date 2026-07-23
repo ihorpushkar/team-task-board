@@ -39,18 +39,31 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-8 shadow-sm">
-      <h1 className="text-2xl font-semibold text-zinc-900">Sign in</h1>
-      <p className="mt-2 text-sm text-zinc-600">
-        Access your team boards and tasks.
-      </p>
+    <div className="surface-card w-full max-w-md p-7 sm:p-8">
+      <p className="chip chip-neutral w-fit">Welcome back</p>
+      <h1 className="page-title mt-3">Sign in</h1>
+      <p className="page-subtitle">Access your team boards and tasks.</p>
+
+      <div className="demo-panel">
+        <p>
+          Demo after seed: <strong>demo@team.local</strong> /{" "}
+          <strong>demo1234_qw</strong>
+        </p>
+        <button
+          type="button"
+          className="btn btn-secondary mt-3 w-full"
+          onClick={() => {
+            setEmail("demo@team.local");
+            setPassword("demo1234_qw");
+          }}
+        >
+          Fill demo login
+        </button>
+      </div>
 
       <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
         <div>
-          <label
-            htmlFor="email"
-            className="mb-1 block text-sm font-medium text-zinc-700"
-          >
+          <label htmlFor="email" className="label">
             Email
           </label>
           <input
@@ -60,15 +73,12 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none ring-zinc-400 focus:ring-2"
+            className="input"
           />
         </div>
 
         <div>
-          <label
-            htmlFor="password"
-            className="mb-1 block text-sm font-medium text-zinc-700"
-          >
+          <label htmlFor="password" className="label">
             Password
           </label>
           <input
@@ -78,24 +88,20 @@ export default function LoginPage() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none ring-zinc-400 focus:ring-2"
+            className="input"
           />
         </div>
 
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
+        {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-60"
-        >
+        <button type="submit" disabled={submitting} className="btn btn-primary w-full">
           {submitting ? "Signing in..." : "Sign in"}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-zinc-600">
+      <p className="mt-6 text-center text-sm text-[var(--text-muted)]">
         No account?{" "}
-        <Link href="/register" className="font-medium text-zinc-900 underline">
+        <Link href="/register" className="link-accent">
           Create one
         </Link>
       </p>

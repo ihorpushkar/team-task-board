@@ -15,6 +15,7 @@ type BoardState = {
   lastBoardFilter: TaskFilter | undefined;
   fetchBoards: () => Promise<void>;
   createBoard: (title: string) => Promise<BoardSummary>;
+  deleteBoard: (boardId: string) => Promise<void>;
   fetchBoard: (boardId: string, filter?: TaskFilter) => Promise<void>;
   createTask: (
     columnId: string,
@@ -73,6 +74,19 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     }));
 
     return summary;
+  },
+
+  deleteBoard: async (boardId) => {
+    await apiFetch<void>(`/api/boards/${boardId}`, {
+      method: "DELETE",
+    });
+
+    set((state) => ({
+      boards: state.boards.filter((board) => board.id !== boardId),
+      activeBoard:
+        state.activeBoard?.board.id === boardId ? null : state.activeBoard,
+      error: null,
+    }));
   },
 
   fetchBoard: async (boardId, filter) => {

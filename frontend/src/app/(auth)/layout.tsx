@@ -25,8 +25,11 @@ export default function AuthLayout({
 
   if (status === "idle" || status === "loading") {
     return (
-      <div className="flex min-h-full flex-1 items-center justify-center text-sm text-zinc-500">
-        Loading...
+      <div className="flex min-h-full flex-1 items-center justify-center px-4 py-16">
+        <div className="surface-card w-full max-w-sm p-6 text-center">
+          <div className="skeleton mx-auto h-8 w-8 rounded-full" />
+          <p className="mt-4 text-sm text-[var(--text-muted)]">Preparing sign in...</p>
+        </div>
       </div>
     );
   }
@@ -36,7 +39,7 @@ export default function AuthLayout({
   }
 
   return (
-    <div className="flex min-h-full flex-1 items-center justify-center bg-zinc-50 px-4">
+    <div className="flex min-h-full flex-1 items-center justify-center px-4 py-10 sm:py-16">
       {children}
     </div>
   );

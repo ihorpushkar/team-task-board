@@ -14,18 +14,18 @@ export function MemberAvatars({ members }: { members: MemberUser[] }) {
   const remaining = members.length - visible.length;
 
   return (
-    <div className="flex items-center -space-x-2">
+    <div className="flex shrink-0 items-center -space-x-2">
       {visible.map((member) => (
         <div
           key={member.id}
           title={member.name}
-          className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-zinc-800 text-xs font-medium text-white"
+          className="avatar h-8 w-8 text-xs"
         >
           {getInitials(member.name)}
         </div>
       ))}
       {remaining > 0 ? (
-        <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-zinc-200 text-xs font-medium text-zinc-700">
+        <div className="avatar h-8 w-8 bg-[var(--bg-soft)] text-[var(--text-muted)]">
           +{remaining}
         </div>
       ) : null}
@@ -43,10 +43,7 @@ export function AssigneeBadge({
   }
 
   return (
-    <div
-      title={assignee.name}
-      className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-700 text-[10px] font-medium text-white"
-    >
+    <div title={assignee.name} className="avatar h-6 w-6 text-[10px]">
       {getInitials(assignee.name)}
     </div>
   );

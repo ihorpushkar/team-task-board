@@ -15,17 +15,22 @@ export function AppHeader() {
   }
 
   return (
-    <header className="border-b border-zinc-200 bg-white">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <Link href="/boards" className="text-sm font-semibold text-zinc-900">
+    <header className="header-bar">
+      <div className="app-container flex h-14 items-center justify-between sm:h-16">
+        <Link
+          href="/boards"
+          className="text-sm font-semibold tracking-tight text-[var(--text)] sm:text-base"
+        >
           Team Task Board
         </Link>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-zinc-600">{user?.name}</span>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <span className="hidden max-w-[140px] truncate text-sm text-[var(--text-muted)] sm:inline">
+            {user?.name}
+          </span>
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-700 transition hover:bg-zinc-50"
+            className="btn btn-secondary px-3 py-2"
           >
             Logout
           </button>

@@ -24,21 +24,20 @@ export function BoardColumn({
   });
 
   return (
-    <section className="flex w-72 shrink-0 flex-col rounded-xl bg-zinc-100 p-3">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-zinc-800">{column.title}</h2>
-        <span className="text-xs text-zinc-500">{tasks.length}</span>
+    <section
+      className={`kanban-column ${isOver ? "kanban-column-drop-active" : ""}`}
+    >
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="truncate text-sm font-semibold text-[var(--text)]">
+          {column.title}
+        </h2>
+        <span className="chip chip-neutral">{tasks.length}</span>
       </div>
 
-      <div
-        ref={setNodeRef}
-        className={`flex min-h-[120px] flex-1 flex-col gap-2 rounded-lg p-1 transition ${
-          isOver ? "bg-zinc-200/80" : ""
-        }`}
-      >
+      <div ref={setNodeRef} className="flex min-h-[140px] flex-1 flex-col gap-2">
         {tasks.length === 0 ? (
-          <p className="rounded-md border border-dashed border-zinc-300 px-3 py-6 text-center text-xs text-zinc-500">
-            No tasks in this column
+          <p className="rounded-lg border border-dashed border-[var(--border-strong)] px-3 py-6 text-center text-xs text-[var(--text-muted)]">
+            Drop tasks here
           </p>
         ) : null}
         {tasks.map((task) => (
@@ -53,7 +52,7 @@ export function BoardColumn({
       <button
         type="button"
         onClick={() => onAddTask(column.id)}
-        className="mt-3 rounded-md border border-dashed border-zinc-300 px-3 py-2 text-sm text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-800"
+        className="btn btn-ghost mt-3 w-full border-dashed"
       >
         Add task
       </button>

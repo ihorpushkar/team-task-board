@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import type { BoardMember, Column, Task } from "@/types/board";
+import { clampDueDateInput, isDueDateYearValid } from "@/lib/dateInput";
 
 type TaskModalMode = "create" | "edit";
 
@@ -71,6 +72,12 @@ export function TaskModal({
     setError(null);
 
     try {
+      if (dueDate && !isDueDateYearValid(dueDate)) {
+        setError("Use a 4-digit year for the due date");
+        setSubmitting(false);
+        return;
+      }
+
       await onSave({
         title: title.trim(),
         description: description.trim() ? description.trim() : null,
@@ -105,55 +112,45 @@ export function TaskModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-zinc-900">
+    <div className="modal-overlay">
+      <div className="surface-card modal-panel">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-[var(--text)]">
             {mode === "create" ? "New task" : "Edit task"}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-sm text-zinc-500 hover:text-zinc-800"
-          >
+          <button type="button" onClick={onClose} className="btn btn-ghost px-2 py-1">
             Close
           </button>
         </div>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label className="mb-1 block text-sm font-medium text-zinc-700">
-              Title
-            </label>
+            <label className="label">Title</label>
             <input
               required
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none ring-zinc-400 focus:ring-2"
+              className="input"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-zinc-700">
-              Description
-            </label>
+            <label className="label">Description</label>
             <textarea
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               rows={4}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none ring-zinc-400 focus:ring-2"
+              className="input min-h-[6rem] resize-y"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-zinc-700">
-                Column
-              </label>
+              <label className="label">Column</label>
               <select
                 value={columnId}
                 onChange={(event) => setColumnId(event.target.value)}
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none ring-zinc-400 focus:ring-2"
+                className="select"
               >
                 {columns.map((column) => (
                   <option key={column.id} value={column.id}>
@@ -164,13 +161,11 @@ export function TaskModal({
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-zinc-700">
-                Assignee
-              </label>
+              <label className="label">Assignee</label>
               <select
                 value={assigneeId}
                 onChange={(event) => setAssigneeId(event.target.value)}
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none ring-zinc-400 focus:ring-2"
+                className="select"
               >
                 <option value="">Unassigned</option>
                 {members.map((member) => (
@@ -183,38 +178,36 @@ export function TaskModal({
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-zinc-700">
-              Due date
-            </label>
+            <label className="label">Due date</label>
             <input
               type="date"
               value={dueDate}
-              onChange={(event) => setDueDate(event.target.value)}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none ring-zinc-400 focus:ring-2"
+              min="1000-01-01"
+              max="9999-12-31"
+              onChange={(event) =>
+                setDueDate(clampDueDateInput(event.target.value))
+              }
+              className="input"
             />
           </div>
 
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
+          {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
 
-          <div className="flex items-center justify-between gap-3 pt-2">
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between">
             {mode === "edit" && onDelete ? (
               <button
                 type="button"
                 onClick={() => void handleDelete()}
                 disabled={submitting}
-                className="rounded-md border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-60"
+                className="btn btn-danger"
               >
                 Delete
               </button>
             ) : (
-              <span />
+              <span className="hidden sm:block" />
             )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-60"
-            >
+            <button type="submit" disabled={submitting} className="btn btn-primary sm:ml-auto">
               {submitting ? "Saving..." : "Save task"}
             </button>
           </div>

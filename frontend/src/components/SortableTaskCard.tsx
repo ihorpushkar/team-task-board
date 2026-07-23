@@ -28,7 +28,7 @@ export function SortableTaskCard({
     <div
       ref={setNodeRef}
       style={style}
-      className={isDragging ? "opacity-40" : undefined}
+      className={isDragging ? "opacity-35" : undefined}
       {...attributes}
       {...listeners}
     >
