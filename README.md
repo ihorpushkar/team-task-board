@@ -46,7 +46,6 @@ Demo login (after seed, dev only if `NEXT_PUBLIC_SHOW_DEMO=true`):
 | backend   | `npm run db:seed`    | Demo users/boards  |
 | frontend  | `npm run dev`        | Next.js dev        |
 | frontend  | `npm run build`      | Production build   |
-| frontend  | `npm run test:e2e`   | Playwright smoke   |
 
 ## Deploy notes
 
