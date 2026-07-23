@@ -2,6 +2,11 @@ import { MemberRole } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import { AppError } from "../middleware/errorHandler.js";
 import type { MemberUserPreview } from "../types/board.js";
+import {
+  assertBoardMember,
+  assertBoardOwner,
+} from "./boardAccessService.js";
+import { buildTaskWhere, formatTask, type TaskFilter } from "./taskFormat.js";
 
 const DEFAULT_COLUMNS = [
   { title: "Todo", order: 0 },
@@ -79,19 +84,14 @@ export async function createBoard(userId: string, title: string) {
   return getBoardDetails(board.id, userId);
 }
 
-export async function getBoardDetails(boardId: string, userId: string) {
-  const member = await prisma.member.findUnique({
-    where: {
-      boardId_userId: {
-        boardId,
-        userId,
-      },
-    },
-  });
+export async function getBoardDetails(
+  boardId: string,
+  userId: string,
+  filter?: TaskFilter
+) {
+  const member = await assertBoardMember(boardId, userId);
 
-  if (!member) {
-    throw new AppError("Board not found", 404);
-  }
+  const taskWhere = buildTaskWhere(filter);
 
   const board = await prisma.board.findUnique({
     where: { id: boardId },
@@ -100,6 +100,7 @@ export async function getBoardDetails(boardId: string, userId: string) {
         orderBy: { order: "asc" },
       },
       tasks: {
+        where: taskWhere,
         orderBy: [{ columnId: "asc" }, { order: "asc" }],
         include: {
           assignee: {
@@ -139,17 +140,7 @@ export async function getBoardDetails(boardId: string, userId: string) {
       role: member.role,
     },
     columns: board.columns,
-    tasks: board.tasks.map((task) => ({
-      id: task.id,
-      columnId: task.columnId,
-      boardId: task.boardId,
-      title: task.title,
-      description: task.description,
-      assigneeId: task.assigneeId,
-      dueDate: task.dueDate,
-      order: task.order,
-      assignee: task.assignee ? toMemberUser(task.assignee) : null,
-    })),
+    tasks: board.tasks.map((task) => formatTask(task)),
     members: board.members.map((entry) => ({
       id: entry.id,
       boardId: entry.boardId,
@@ -165,7 +156,7 @@ export async function updateBoardTitle(
   userId: string,
   title: string
 ) {
-  await assertOwner(boardId, userId);
+  await assertBoardOwner(boardId, userId);
 
   await prisma.board.update({
     where: { id: boardId },
@@ -176,12 +167,12 @@ export async function updateBoardTitle(
 }
 
 export async function deleteBoard(boardId: string, userId: string) {
-  await assertOwner(boardId, userId);
+  await assertBoardOwner(boardId, userId);
   await prisma.board.delete({ where: { id: boardId } });
 }
 
 export async function listBoardMembers(boardId: string, userId: string) {
-  await assertMember(boardId, userId);
+  await assertBoardMember(boardId, userId);
 
   const members = await prisma.member.findMany({
     where: { boardId },
@@ -211,7 +202,7 @@ export async function inviteMemberByEmail(
   ownerUserId: string,
   email: string
 ) {
-  await assertOwner(boardId, ownerUserId);
+  await assertBoardOwner(boardId, ownerUserId);
 
   const normalizedEmail = email.trim().toLowerCase();
   const user = await prisma.user.findUnique({
@@ -266,7 +257,7 @@ export async function removeBoardMember(
   ownerUserId: string,
   targetUserId: string
 ) {
-  await assertOwner(boardId, ownerUserId);
+  await assertBoardOwner(boardId, ownerUserId);
 
   const targetMember = await prisma.member.findUnique({
     where: {
@@ -286,31 +277,4 @@ export async function removeBoardMember(
   }
 
   await prisma.member.delete({ where: { id: targetMember.id } });
-}
-
-async function assertMember(boardId: string, userId: string) {
-  const member = await prisma.member.findUnique({
-    where: {
-      boardId_userId: {
-        boardId,
-        userId,
-      },
-    },
-  });
-
-  if (!member) {
-    throw new AppError("Board not found", 404);
-  }
-
-  return member;
-}
-
-async function assertOwner(boardId: string, userId: string) {
-  const member = await assertMember(boardId, userId);
-
-  if (member.role !== MemberRole.OWNER) {
-    throw new AppError("Forbidden", 403);
-  }
-
-  return member;
 }

@@ -16,6 +16,7 @@ import {
   removeBoardMember,
   updateBoardTitle,
 } from "../services/boardService.js";
+import { createColumn } from "../services/columnService.js";
 import type { AuthenticatedRequest } from "../types/auth.js";
 import type { BoardRequest } from "../types/board.js";
 import { getRouteParam } from "../utils/routeParams.js";
@@ -32,6 +33,10 @@ const updateBoardSchema = z.object({
 
 const inviteMemberSchema = z.object({
   email: z.string().email(),
+});
+
+const createColumnSchema = z.object({
+  title: z.string().trim().min(1).max(100),
 });
 
 router.use(requireAuth);
@@ -60,8 +65,31 @@ router.get(
   loadBoardAccess,
   asyncHandler(async (req, res) => {
     const boardReq = req as BoardRequest;
-    const board = await getBoardDetails(boardReq.boardId, boardReq.userId);
+    const assigneeId = getRouteParam(
+      req.query.assigneeId as string | string[] | undefined
+    );
+    const filter = assigneeId ? { assigneeId } : undefined;
+    const board = await getBoardDetails(
+      boardReq.boardId,
+      boardReq.userId,
+      filter
+    );
     res.json(board);
+  })
+);
+
+router.post(
+  "/:id/columns",
+  loadBoardAccess,
+  asyncHandler(async (req, res) => {
+    const boardReq = req as BoardRequest;
+    const body = createColumnSchema.parse(req.body);
+    const column = await createColumn(
+      boardReq.boardId,
+      boardReq.userId,
+      body.title
+    );
+    res.status(201).json({ column });
   })
 );
 
