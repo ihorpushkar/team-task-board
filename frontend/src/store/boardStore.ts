@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { apiFetch } from "@/lib/api";
+import { applyTaskMove } from "@/lib/taskOrder";
 import type { BoardDetails, BoardSummary, Task } from "@/types/board";
 
 type BoardState = {
@@ -30,6 +31,7 @@ type BoardState = {
     }
   ) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
+  moveTask: (taskId: string, columnId: string, order: number) => Promise<void>;
   clearActiveBoard: () => void;
 };
 
@@ -162,6 +164,55 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         },
       };
     });
+  },
+
+  moveTask: async (taskId, columnId, order) => {
+    const board = get().activeBoard;
+
+    if (!board) {
+      return;
+    }
+
+    const previousTasks = board.tasks;
+    const optimisticTasks = applyTaskMove(previousTasks, taskId, columnId, order);
+
+    set({
+      activeBoard: {
+        ...board,
+        tasks: optimisticTasks,
+      },
+    });
+
+    try {
+      const data = await apiFetch<{ task: Task }>(`/api/tasks/${taskId}/move`, {
+        method: "PATCH",
+        body: JSON.stringify({ columnId, order }),
+      });
+
+      set((state) => {
+        if (!state.activeBoard) {
+          return state;
+        }
+
+        return {
+          activeBoard: {
+            ...state.activeBoard,
+            tasks: state.activeBoard.tasks.map((task) =>
+              task.id === taskId ? data.task : task
+            ),
+          },
+        };
+      });
+    } catch (error) {
+      set({
+        activeBoard: {
+          ...board,
+          tasks: previousTasks,
+        },
+        error: error instanceof Error ? error.message : "Failed to move task",
+      });
+      throw error;
+    }
   },
 
   clearActiveBoard: () => {

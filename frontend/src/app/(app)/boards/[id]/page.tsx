@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BoardColumn } from "@/components/BoardColumn";
+import { KanbanBoard } from "@/components/KanbanBoard";
 import { MemberAvatars } from "@/components/MemberAvatars";
 import { TaskModal } from "@/components/TaskModal";
 import { useBoardStore } from "@/store/boardStore";
@@ -87,17 +87,12 @@ export default function BoardDetailPage() {
         <MemberAvatars members={memberUsers} />
       </div>
 
-      <div className="flex gap-4 overflow-x-auto pb-4">
-        {sortedColumns.map((column) => (
-          <BoardColumn
-            key={column.id}
-            column={column}
-            tasks={activeBoard.tasks}
-            onAddTask={openCreateModal}
-            onEditTask={openEditModal}
-          />
-        ))}
-      </div>
+      <KanbanBoard
+        columns={sortedColumns}
+        tasks={activeBoard.tasks}
+        onAddTask={openCreateModal}
+        onEditTask={openEditModal}
+      />
 
       <TaskModal
         open={modalOpen}

@@ -1,5 +1,12 @@
+"use client";
+
+import { useDroppable } from "@dnd-kit/core";
 import type { Column, Task } from "@/types/board";
-import { TaskCard } from "./TaskCard";
+import { SortableTaskCard } from "./SortableTaskCard";
+
+export function columnDropId(columnId: string) {
+  return `column:${columnId}`;
+}
 
 export function BoardColumn({
   column,
@@ -12,20 +19,29 @@ export function BoardColumn({
   onAddTask: (columnId: string) => void;
   onEditTask: (task: Task) => void;
 }) {
-  const columnTasks = tasks
-    .filter((task) => task.columnId === column.id)
-    .sort((a, b) => a.order - b.order);
+  const { setNodeRef, isOver } = useDroppable({
+    id: columnDropId(column.id),
+  });
 
   return (
     <section className="flex w-72 shrink-0 flex-col rounded-xl bg-zinc-100 p-3">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-semibold text-zinc-800">{column.title}</h2>
-        <span className="text-xs text-zinc-500">{columnTasks.length}</span>
+        <span className="text-xs text-zinc-500">{tasks.length}</span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2">
-        {columnTasks.map((task) => (
-          <TaskCard key={task.id} task={task} onClick={() => onEditTask(task)} />
+      <div
+        ref={setNodeRef}
+        className={`flex min-h-[120px] flex-1 flex-col gap-2 rounded-lg p-1 transition ${
+          isOver ? "bg-zinc-200/80" : ""
+        }`}
+      >
+        {tasks.map((task) => (
+          <SortableTaskCard
+            key={task.id}
+            task={task}
+            onEdit={() => onEditTask(task)}
+          />
         ))}
       </div>
 
