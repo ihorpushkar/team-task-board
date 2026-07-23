@@ -380,6 +380,28 @@ body {
   }
 }
 
+.kanban-add-column {
+  display: flex;
+  width: min(100%, 12rem);
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--bg-muted) 80%, transparent);
+  padding: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.kanban-add-column:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .modal-overlay {
   position: fixed;
   inset: 0;

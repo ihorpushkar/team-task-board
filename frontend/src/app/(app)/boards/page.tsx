@@ -135,7 +135,7 @@ export default function BoardsPage() {
             <li key={board.id} className="surface-card p-5">
               <div className="flex items-start justify-between gap-3">
                 <Link
-                  href={`/boards/${board.id}`}
+                  href={`/boards/${board.slug}`}
                   className="min-w-0 flex-1 transition hover:opacity-90"
                 >
                   <h2 className="text-lg font-medium tracking-tight text-[var(--text)]">

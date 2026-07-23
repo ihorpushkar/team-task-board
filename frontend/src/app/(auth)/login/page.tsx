@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 
+const showDemoLogin = process.env.NEXT_PUBLIC_SHOW_DEMO === "true";
+
 export default function LoginPage() {
   const router = useRouter();
   const login = useAuthStore((state) => state.login);
@@ -44,22 +46,24 @@ export default function LoginPage() {
       <h1 className="page-title mt-3">Sign in</h1>
       <p className="page-subtitle">Access your team boards and tasks.</p>
 
-      <div className="demo-panel">
-        <p>
-          Demo after seed: <strong>demo@team.local</strong> /{" "}
-          <strong>demo1234_qw</strong>
-        </p>
-        <button
-          type="button"
-          className="btn btn-secondary mt-3 w-full"
-          onClick={() => {
-            setEmail("demo@team.local");
-            setPassword("demo1234_qw");
-          }}
-        >
-          Fill demo login
-        </button>
-      </div>
+      {showDemoLogin ? (
+        <div className="demo-panel">
+          <p>
+            Demo after seed: <strong>demo@team.local</strong> /{" "}
+            <strong>demo1234_qw</strong>
+          </p>
+          <button
+            type="button"
+            className="btn btn-secondary mt-3 w-full"
+            onClick={() => {
+              setEmail("demo@team.local");
+              setPassword("demo1234_qw");
+            }}
+          >
+            Fill demo login
+          </button>
+        </div>
+      ) : null}
 
       <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
         <div>

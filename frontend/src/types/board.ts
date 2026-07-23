@@ -7,6 +7,7 @@ export type MemberUser = {
 export type BoardSummary = {
   id: string;
   title: string;
+  slug: string;
   role: string;
   createdAt: string;
 };
@@ -14,6 +15,7 @@ export type BoardSummary = {
 export type BoardInfo = {
   id: string;
   title: string;
+  slug: string;
   ownerId: string;
   createdAt: string;
   role: string;

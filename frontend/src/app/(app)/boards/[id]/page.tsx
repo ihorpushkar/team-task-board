@@ -8,6 +8,7 @@ import {
   type AssigneeFilterValue,
 } from "@/components/AssigneeFilter";
 import { BoardDetailSkeleton } from "@/components/BoardSkeleton";
+import { BoardRenameForm } from "@/components/BoardRenameForm";
 import { KanbanBoard } from "@/components/KanbanBoard";
 import { MemberAvatars } from "@/components/MemberAvatars";
 import { MembersPanel } from "@/components/MembersPanel";
@@ -40,6 +41,9 @@ export default function BoardDetailPage() {
   const inviteMember = useBoardStore((state) => state.inviteMember);
   const removeMember = useBoardStore((state) => state.removeMember);
   const deleteBoard = useBoardStore((state) => state.deleteBoard);
+  const updateBoard = useBoardStore((state) => state.updateBoard);
+  const createColumn = useBoardStore((state) => state.createColumn);
+  const updateColumn = useBoardStore((state) => state.updateColumn);
 
   const [assigneeFilter, setAssigneeFilter] =
     useState<AssigneeFilterValue>("all");
@@ -69,6 +73,16 @@ export default function BoardDetailPage() {
   useEffect(() => {
     void loadBoard(assigneeFilter);
   }, [assigneeFilter, loadBoard]);
+
+  useEffect(() => {
+    if (!activeBoard || !boardId) {
+      return;
+    }
+
+    if (activeBoard.board.slug !== boardId) {
+      router.replace(`/boards/${activeBoard.board.slug}`);
+    }
+  }, [activeBoard, boardId, router]);
 
   function openCreateModal(columnId: string) {
     setModalMode("create");
@@ -140,13 +154,32 @@ export default function BoardDetailPage() {
           </Link>
           <h1 className="page-title mt-2 truncate">{activeBoard.board.title}</h1>
           {isOwner ? (
-            <button
-              type="button"
-              onClick={() => void handleDeleteBoard()}
-              className="btn btn-danger mt-3"
-            >
-              Delete board
-            </button>
+            <>
+              <BoardRenameForm
+                title={activeBoard.board.title}
+                onSave={async (title) => {
+                  try {
+                    const data = await updateBoard(boardId, title);
+                    router.replace(`/boards/${data.board.slug}`);
+                    setToastMessage("Board renamed");
+                  } catch (caught) {
+                    setToastMessage(
+                      caught instanceof Error
+                        ? caught.message
+                        : "Failed to rename board"
+                    );
+                    throw caught;
+                  }
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => void handleDeleteBoard()}
+                className="btn btn-danger mt-3"
+              >
+                Delete board
+              </button>
+            </>
           ) : null}
         </div>
 
@@ -198,6 +231,34 @@ export default function BoardDetailPage() {
         onAddTask={openCreateModal}
         onEditTask={openEditModal}
         onMoveError={(message) => setToastMessage(message)}
+        onRenameColumn={async (columnId, title) => {
+          try {
+            await updateColumn(columnId, title);
+            setToastMessage("Column renamed");
+          } catch (caught) {
+            setToastMessage(
+              caught instanceof Error ? caught.message : "Failed to rename column"
+            );
+          }
+        }}
+        onAddColumn={() => {
+          const title = window.prompt("New column title");
+
+          if (!title?.trim()) {
+            return;
+          }
+
+          void (async () => {
+            try {
+              await createColumn(boardId, title.trim());
+              setToastMessage("Column added");
+            } catch (caught) {
+              setToastMessage(
+                caught instanceof Error ? caught.message : "Failed to add column"
+              );
+            }
+          })();
+        }}
       />
 
       <TaskModal

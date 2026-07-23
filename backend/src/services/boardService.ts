@@ -2,6 +2,7 @@ import { MemberRole } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import { AppError } from "../middleware/errorHandler.js";
 import type { MemberUserPreview } from "../types/board.js";
+import { allocateUniqueBoardSlug } from "./boardLookup.js";
 import {
   assertBoardMember,
   assertBoardOwner,
@@ -34,6 +35,7 @@ export async function listBoardsForUser(userId: string) {
         select: {
           id: true,
           title: true,
+          slug: true,
           createdAt: true,
         },
       },
@@ -48,16 +50,20 @@ export async function listBoardsForUser(userId: string) {
   return memberships.map((membership) => ({
     id: membership.board.id,
     title: membership.board.title,
+    slug: membership.board.slug,
     role: membership.role,
     createdAt: membership.board.createdAt,
   }));
 }
 
 export async function createBoard(userId: string, title: string) {
+  const slug = await allocateUniqueBoardSlug(prisma, title);
+
   const board = await prisma.$transaction(async (tx) => {
     const created = await tx.board.create({
       data: {
         title,
+        slug,
         ownerId: userId,
       },
     });
@@ -135,6 +141,7 @@ export async function getBoardDetails(
     board: {
       id: board.id,
       title: board.title,
+      slug: board.slug,
       ownerId: board.ownerId,
       createdAt: board.createdAt,
       role: member.role,
@@ -158,9 +165,11 @@ export async function updateBoardTitle(
 ) {
   await assertBoardOwner(boardId, userId);
 
+  const slug = await allocateUniqueBoardSlug(prisma, title, boardId);
+
   await prisma.board.update({
     where: { id: boardId },
-    data: { title },
+    data: { title, slug },
   });
 
   return getBoardDetails(boardId, userId);

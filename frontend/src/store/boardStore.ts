@@ -15,6 +15,7 @@ type BoardState = {
   lastBoardFilter: TaskFilter | undefined;
   fetchBoards: () => Promise<void>;
   createBoard: (title: string) => Promise<BoardSummary>;
+  updateBoard: (boardId: string, title: string) => Promise<BoardDetails>;
   deleteBoard: (boardId: string) => Promise<void>;
   fetchBoard: (boardId: string, filter?: TaskFilter) => Promise<void>;
   createTask: (
@@ -40,6 +41,8 @@ type BoardState = {
   moveTask: (taskId: string, columnId: string, order: number) => Promise<void>;
   inviteMember: (boardId: string, email: string) => Promise<void>;
   removeMember: (boardId: string, userId: string) => Promise<void>;
+  createColumn: (boardId: string, title: string) => Promise<void>;
+  updateColumn: (columnId: string, title: string) => Promise<void>;
   clearActiveBoard: () => void;
 };
 
@@ -64,6 +67,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const summary: BoardSummary = {
       id: data.board.id,
       title: data.board.title,
+      slug: data.board.slug,
       role: data.board.role,
       createdAt: data.board.createdAt,
     };
@@ -74,6 +78,30 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     }));
 
     return summary;
+  },
+
+  updateBoard: async (boardId, title) => {
+    const data = await apiFetch<BoardDetails>(`/api/boards/${boardId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ title }),
+    });
+
+    set((state) => ({
+      boards: state.boards.map((board) =>
+        board.id === data.board.id
+          ? {
+              ...board,
+              title: data.board.title,
+              slug: data.board.slug,
+            }
+          : board
+      ),
+      activeBoard:
+        state.activeBoard?.board.id === data.board.id ? data : state.activeBoard,
+      error: null,
+    }));
+
+    return data;
   },
 
   deleteBoard: async (boardId) => {
@@ -278,6 +306,54 @@ export const useBoardStore = create<BoardState>((set, get) => ({
           ...state.activeBoard,
           members: state.activeBoard.members.filter(
             (member) => member.userId !== userId
+          ),
+        },
+      };
+    });
+  },
+
+  createColumn: async (boardId, title) => {
+    const data = await apiFetch<{ column: BoardDetails["columns"][number] }>(
+      `/api/boards/${boardId}/columns`,
+      {
+        method: "POST",
+        body: JSON.stringify({ title }),
+      }
+    );
+
+    set((state) => {
+      if (!state.activeBoard || state.activeBoard.board.id !== boardId) {
+        return state;
+      }
+
+      return {
+        activeBoard: {
+          ...state.activeBoard,
+          columns: [...state.activeBoard.columns, data.column],
+        },
+      };
+    });
+  },
+
+  updateColumn: async (columnId, title) => {
+    const data = await apiFetch<{ column: BoardDetails["columns"][number] }>(
+      `/api/columns/${columnId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ title }),
+      }
+    );
+
+    set((state) => {
+      if (!state.activeBoard) {
+        return state;
+      }
+
+      return {
+        activeBoard: {
+          ...state.activeBoard,
+          columns: state.activeBoard.columns.map((column) =>
+            column.id === columnId ? data.column : column
           ),
         },
       };

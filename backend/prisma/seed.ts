@@ -1,6 +1,7 @@
 import { MemberRole, PrismaClient } from "@prisma/client";
 import bcrypt from "bcrypt";
 import "dotenv/config";
+import { allocateUniqueBoardSlug } from "../src/services/boardLookup.js";
 
 const prisma = new PrismaClient();
 
@@ -40,9 +41,11 @@ async function main() {
   );
 
   const launchBoard = await prisma.$transaction(async (tx) => {
+    const launchSlug = await allocateUniqueBoardSlug(tx, "Product Launch");
     const board = await tx.board.create({
       data: {
         title: "Product Launch",
+        slug: launchSlug,
         ownerId: owner.id,
       },
     });
@@ -142,9 +145,11 @@ async function main() {
   });
 
   await prisma.$transaction(async (tx) => {
+    const designSlug = await allocateUniqueBoardSlug(tx, "Design System");
     const board = await tx.board.create({
       data: {
         title: "Design System",
+        slug: designSlug,
         ownerId: alex.id,
       },
     });

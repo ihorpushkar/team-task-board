@@ -37,12 +37,16 @@ export function KanbanBoard({
   onAddTask,
   onEditTask,
   onMoveError,
+  onRenameColumn,
+  onAddColumn,
 }: {
   columns: Column[];
   tasks: Task[];
   onAddTask: (columnId: string) => void;
   onEditTask: (task: Task) => void;
   onMoveError?: (message: string) => void;
+  onRenameColumn?: (columnId: string, title: string) => void;
+  onAddColumn?: () => void;
 }) {
   const moveTask = useBoardStore((state) => state.moveTask);
   const [activeTask, setActiveTask] = useState<Task | null>(null);
@@ -135,10 +139,21 @@ export function KanbanBoard({
                 tasks={columnTasks}
                 onAddTask={onAddTask}
                 onEditTask={onEditTask}
+                onRenameColumn={onRenameColumn}
               />
             </SortableContext>
           );
         })}
+        {onAddColumn ? (
+          <button
+            type="button"
+            onClick={onAddColumn}
+            className="kanban-add-column"
+            data-no-drag-scroll
+          >
+            + Add column
+          </button>
+        ) : null}
       </div>
 
       <DragOverlay>
