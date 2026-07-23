@@ -2,7 +2,8 @@ import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
 import helmet from "helmet";
-import { errorHandler } from "./middleware/errorHandler.js";
+import { prisma } from "./lib/prisma.js";
+import { asyncHandler, errorHandler } from "./middleware/errorHandler.js";
 import apiRouter from "./routes/index.js";
 
 dotenv.config();
@@ -40,9 +41,17 @@ app.use(
 );
 app.use(express.json());
 
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
-});
+app.get(
+  "/health",
+  asyncHandler(async (_req, res) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      res.json({ status: "ok", db: "ok" });
+    } catch {
+      res.status(503).json({ status: "degraded", db: "unavailable" });
+    }
+  })
+);
 
 app.use("/api", apiRouter);
 
