@@ -43,6 +43,7 @@ type BoardState = {
   removeMember: (boardId: string, userId: string) => Promise<void>;
   createColumn: (boardId: string, title: string) => Promise<void>;
   updateColumn: (columnId: string, title: string) => Promise<void>;
+  deleteColumn: (columnId: string) => Promise<void>;
   clearActiveBoard: () => void;
 };
 
@@ -358,6 +359,20 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         },
       };
     });
+  },
+
+  deleteColumn: async (columnId) => {
+    const board = get().activeBoard;
+
+    if (!board) {
+      return;
+    }
+
+    await apiFetch<void>(`/api/columns/${columnId}`, {
+      method: "DELETE",
+    });
+
+    await get().fetchBoard(board.board.id, get().lastBoardFilter);
   },
 
   clearActiveBoard: () => {

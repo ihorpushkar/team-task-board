@@ -8,10 +8,14 @@ export function ColumnHeader({
   column,
   taskCount,
   onRename,
+  onDelete,
+  canDelete = true,
 }: {
   column: Column;
   taskCount: number;
   onRename?: (columnId: string, title: string) => void | Promise<void>;
+  onDelete?: (columnId: string) => void;
+  canDelete?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
 
@@ -45,6 +49,15 @@ export function ColumnHeader({
             className="btn btn-ghost px-1.5 py-0.5 text-[10px] uppercase tracking-wide"
           >
             Rename
+          </button>
+        ) : null}
+        {onDelete && canDelete ? (
+          <button
+            type="button"
+            onClick={() => onDelete(column.id)}
+            className="btn btn-ghost px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-[var(--danger-text)]"
+          >
+            Delete
           </button>
         ) : null}
         <span className="chip chip-neutral">{taskCount}</span>

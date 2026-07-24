@@ -15,12 +15,16 @@ export function BoardColumn({
   onAddTask,
   onEditTask,
   onRenameColumn,
+  onDeleteColumn,
+  canDeleteColumn = true,
 }: {
   column: Column;
   tasks: Task[];
   onAddTask: (columnId: string) => void;
   onEditTask: (task: Task) => void;
   onRenameColumn?: (columnId: string, title: string) => void | Promise<void>;
+  onDeleteColumn?: (columnId: string) => void;
+  canDeleteColumn?: boolean;
 }) {
   const { setNodeRef, isOver } = useDroppable({
     id: columnDropId(column.id),
@@ -34,6 +38,8 @@ export function BoardColumn({
         column={column}
         taskCount={tasks.length}
         onRename={onRenameColumn}
+        onDelete={onDeleteColumn}
+        canDelete={canDeleteColumn}
       />
 
       <div ref={setNodeRef} className="flex min-h-[140px] flex-1 flex-col gap-2">

@@ -45,6 +45,7 @@ export default function BoardDetailPage() {
   const updateBoard = useBoardStore((state) => state.updateBoard);
   const createColumn = useBoardStore((state) => state.createColumn);
   const updateColumn = useBoardStore((state) => state.updateColumn);
+  const deleteColumn = useBoardStore((state) => state.deleteColumn);
 
   const [assigneeFilter, setAssigneeFilter] =
     useState<AssigneeFilterValue>("all");
@@ -55,6 +56,11 @@ export default function BoardDetailPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingBoard, setDeletingBoard] = useState(false);
+  const [columnToDelete, setColumnToDelete] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
+  const [deletingColumn, setDeletingColumn] = useState(false);
 
   const loadBoard = useCallback(
     async (filterValue: AssigneeFilterValue) => {
@@ -118,6 +124,27 @@ export default function BoardDetailPage() {
       setDeleteDialogOpen(false);
     } finally {
       setDeletingBoard(false);
+    }
+  }
+
+  async function handleDeleteColumn() {
+    if (!columnToDelete) {
+      return;
+    }
+
+    setDeletingColumn(true);
+
+    try {
+      await deleteColumn(columnToDelete.id);
+      setToastMessage("Column deleted");
+      setColumnToDelete(null);
+    } catch (caught) {
+      setToastMessage(
+        caught instanceof Error ? caught.message : "Failed to delete column"
+      );
+      setColumnToDelete(null);
+    } finally {
+      setDeletingColumn(false);
     }
   }
 
@@ -241,6 +268,13 @@ export default function BoardDetailPage() {
             );
           }
         }}
+        onDeleteColumn={(columnId) => {
+          const column = sortedColumns.find((entry) => entry.id === columnId);
+
+          if (column) {
+            setColumnToDelete({ id: column.id, title: column.title });
+          }
+        }}
         onAddColumn={async (title) => {
           try {
             await createColumn(boardId, title);
@@ -325,6 +359,24 @@ export default function BoardDetailPage() {
           }
         }}
         onConfirm={handleDeleteBoard}
+      />
+
+      <ConfirmDialog
+        open={columnToDelete !== null}
+        title="Delete column?"
+        message={
+          columnToDelete
+            ? `Delete "${columnToDelete.title}"? Tasks in this column will move to another column.`
+            : ""
+        }
+        confirmLabel="Delete column"
+        loading={deletingColumn}
+        onClose={() => {
+          if (!deletingColumn) {
+            setColumnToDelete(null);
+          }
+        }}
+        onConfirm={handleDeleteColumn}
       />
     </div>
   );

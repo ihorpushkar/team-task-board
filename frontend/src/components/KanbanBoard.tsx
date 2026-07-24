@@ -39,6 +39,7 @@ export function KanbanBoard({
   onEditTask,
   onMoveError,
   onRenameColumn,
+  onDeleteColumn,
   onAddColumn,
 }: {
   columns: Column[];
@@ -47,6 +48,7 @@ export function KanbanBoard({
   onEditTask: (task: Task) => void;
   onMoveError?: (message: string) => void;
   onRenameColumn?: (columnId: string, title: string) => void | Promise<void>;
+  onDeleteColumn?: (columnId: string) => void;
   onAddColumn?: (title: string) => void | Promise<void>;
 }) {
   const moveTask = useBoardStore((state) => state.moveTask);
@@ -142,6 +144,8 @@ export function KanbanBoard({
                 onAddTask={onAddTask}
                 onEditTask={onEditTask}
                 onRenameColumn={onRenameColumn}
+                onDeleteColumn={onDeleteColumn}
+                canDeleteColumn={sortedColumns.length > 1}
               />
             </SortableContext>
           );
