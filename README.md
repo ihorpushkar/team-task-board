@@ -123,15 +123,6 @@ Board routes accept either internal **cuid** or **slug** as `:id`.
 
 ---
 
-## Highlights (for resume)
-
-- REST API and data modeling (users, boards, RBAC, tasks)
-- Security: password hashing, JWT, refresh rotation, middleware-level authorization
-- Modern frontend: App Router, client state, accessible Kanban UX
-- Cloud PostgreSQL, migrations, and seed data for quick onboarding
-
----
-
 ## License
 
 Private pet project. Code use by agreement with the author.
