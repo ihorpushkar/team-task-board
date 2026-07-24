@@ -20,6 +20,7 @@ import { getColumnTasks } from "@/lib/taskOrder";
 import { useBoardStore } from "@/store/boardStore";
 import type { Column, Task } from "@/types/board";
 import { BoardColumn } from "./BoardColumn";
+import { AddColumnCard } from "./AddColumnCard";
 import { TaskCard } from "./TaskCard";
 
 function getColumnIdFromOver(overId: string, tasks: Task[]) {
@@ -45,11 +46,12 @@ export function KanbanBoard({
   onAddTask: (columnId: string) => void;
   onEditTask: (task: Task) => void;
   onMoveError?: (message: string) => void;
-  onRenameColumn?: (columnId: string, title: string) => void;
-  onAddColumn?: () => void;
+  onRenameColumn?: (columnId: string, title: string) => void | Promise<void>;
+  onAddColumn?: (title: string) => void | Promise<void>;
 }) {
   const moveTask = useBoardStore((state) => state.moveTask);
   const [activeTask, setActiveTask] = useState<Task | null>(null);
+  const [addingColumn, setAddingColumn] = useState(false);
   const trackRef = useHorizontalDragScroll<HTMLDivElement>();
 
   const sensors = useSensors(
@@ -144,10 +146,19 @@ export function KanbanBoard({
             </SortableContext>
           );
         })}
-        {onAddColumn ? (
+        {onAddColumn && addingColumn ? (
+          <AddColumnCard
+            onCancel={() => setAddingColumn(false)}
+            onAdd={async (title) => {
+              await onAddColumn(title);
+              setAddingColumn(false);
+            }}
+          />
+        ) : null}
+        {onAddColumn && !addingColumn ? (
           <button
             type="button"
-            onClick={onAddColumn}
+            onClick={() => setAddingColumn(true)}
             className="kanban-add-column"
             data-no-drag-scroll
           >

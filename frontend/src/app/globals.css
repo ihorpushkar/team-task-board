@@ -402,6 +402,13 @@ body {
   color: var(--accent);
 }
 
+.kanban-add-column-form {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0.85rem;
+  text-align: left;
+}
+
 .modal-overlay {
   position: fixed;
   inset: 0;

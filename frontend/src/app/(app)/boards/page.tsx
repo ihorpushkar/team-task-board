@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { BoardsListSkeleton } from "@/components/BoardSkeleton";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Toast } from "@/components/Toast";
 import { useBoardStore } from "@/store/boardStore";
 
@@ -16,6 +17,11 @@ export default function BoardsPage() {
   const [title, setTitle] = useState("");
   const [creating, setCreating] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [boardToDelete, setBoardToDelete] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
+  const [deletingBoard, setDeletingBoard] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -58,25 +64,25 @@ export default function BoardsPage() {
     }
   }
 
-  async function handleDeleteBoard(boardId: string, boardTitle: string) {
-    const confirmed = window.confirm(
-      `Delete board "${boardTitle}"? All columns and tasks will be removed.`
-    );
-
-    if (!confirmed) {
+  async function handleDeleteBoard() {
+    if (!boardToDelete) {
       return;
     }
 
+    setDeletingBoard(true);
     setError(null);
 
     try {
-      await deleteBoard(boardId);
+      await deleteBoard(boardToDelete.id);
       setToastMessage("Board deleted");
+      setBoardToDelete(null);
     } catch (caught) {
       const message =
         caught instanceof Error ? caught.message : "Failed to delete board";
       setError(message);
       setToastMessage(message);
+    } finally {
+      setDeletingBoard(false);
     }
   }
 
@@ -146,7 +152,9 @@ export default function BoardsPage() {
                 {board.role === "OWNER" ? (
                   <button
                     type="button"
-                    onClick={() => void handleDeleteBoard(board.id, board.title)}
+                    onClick={() =>
+                      setBoardToDelete({ id: board.id, title: board.title })
+                    }
                     className="btn btn-danger shrink-0 px-2.5 py-1.5 text-xs"
                   >
                     Delete
@@ -165,6 +173,24 @@ export default function BoardsPage() {
           onClose={() => setToastMessage(null)}
         />
       ) : null}
+
+      <ConfirmDialog
+        open={boardToDelete !== null}
+        title="Delete board?"
+        message={
+          boardToDelete
+            ? `Delete "${boardToDelete.title}"? All columns and tasks will be removed permanently.`
+            : ""
+        }
+        confirmLabel="Delete board"
+        loading={deletingBoard}
+        onClose={() => {
+          if (!deletingBoard) {
+            setBoardToDelete(null);
+          }
+        }}
+        onConfirm={handleDeleteBoard}
+      />
     </div>
   );
 }

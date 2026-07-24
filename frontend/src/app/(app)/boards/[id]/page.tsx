@@ -9,6 +9,7 @@ import {
 } from "@/components/AssigneeFilter";
 import { BoardDetailSkeleton } from "@/components/BoardSkeleton";
 import { BoardRenameForm } from "@/components/BoardRenameForm";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { KanbanBoard } from "@/components/KanbanBoard";
 import { MemberAvatars } from "@/components/MemberAvatars";
 import { MembersPanel } from "@/components/MembersPanel";
@@ -52,6 +53,8 @@ export default function BoardDetailPage() {
   const [activeColumnId, setActiveColumnId] = useState<string | undefined>();
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletingBoard, setDeletingBoard] = useState(false);
 
   const loadBoard = useCallback(
     async (filterValue: AssigneeFilterValue) => {
@@ -103,13 +106,7 @@ export default function BoardDetailPage() {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Delete board "${activeBoard.board.title}"? All columns and tasks will be removed.`
-    );
-
-    if (!confirmed) {
-      return;
-    }
+    setDeletingBoard(true);
 
     try {
       await deleteBoard(boardId);
@@ -118,6 +115,9 @@ export default function BoardDetailPage() {
       setToastMessage(
         caught instanceof Error ? caught.message : "Failed to delete board"
       );
+      setDeleteDialogOpen(false);
+    } finally {
+      setDeletingBoard(false);
     }
   }
 
@@ -174,7 +174,7 @@ export default function BoardDetailPage() {
               />
               <button
                 type="button"
-                onClick={() => void handleDeleteBoard()}
+                onClick={() => setDeleteDialogOpen(true)}
                 className="btn btn-danger mt-3"
               >
                 Delete board
@@ -241,23 +241,16 @@ export default function BoardDetailPage() {
             );
           }
         }}
-        onAddColumn={() => {
-          const title = window.prompt("New column title");
-
-          if (!title?.trim()) {
-            return;
+        onAddColumn={async (title) => {
+          try {
+            await createColumn(boardId, title);
+            setToastMessage("Column added");
+          } catch (caught) {
+            setToastMessage(
+              caught instanceof Error ? caught.message : "Failed to add column"
+            );
+            throw caught;
           }
-
-          void (async () => {
-            try {
-              await createColumn(boardId, title.trim());
-              setToastMessage("Column added");
-            } catch (caught) {
-              setToastMessage(
-                caught instanceof Error ? caught.message : "Failed to add column"
-              );
-            }
-          })();
         }}
       />
 
@@ -319,6 +312,20 @@ export default function BoardDetailPage() {
           onClose={() => setToastMessage(null)}
         />
       ) : null}
+
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        title="Delete board?"
+        message={`Delete "${activeBoard.board.title}"? All columns and tasks will be removed permanently.`}
+        confirmLabel="Delete board"
+        loading={deletingBoard}
+        onClose={() => {
+          if (!deletingBoard) {
+            setDeleteDialogOpen(false);
+          }
+        }}
+        onConfirm={handleDeleteBoard}
+      />
     </div>
   );
 }
